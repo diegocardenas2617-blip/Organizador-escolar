@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Organizador Escolar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f14;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #c8f261;
+    --accent2: #6178f2;
+    --accent3: #f26178;
+    --text: #eef0f8;
+    --muted: #6b6f85;
+    --receso: #f2a261;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    gap: 0.4rem;
+    background: var(--surface2);
+    padding: 0.4rem;
+    border-radius: 12px;
+  }
+
+  nav button {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.5rem 1.1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  nav button.active {
+    background: var(--accent);
+    color: #0e0f14;
+  }
+
+  nav button:hover:not(.active) { color: var(--text); background: var(--border); }
+
+  /* MAIN */
+  main { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+
+  section { display: none; }
+  section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .section-title .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.4rem;
+    margin-bottom: 1rem;
+  }
+
+  /* BUTTON */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-accent { background: var(--accent); color: #0e0f14; }
+  .btn-accent:hover { filter: brightness(1.1); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: transparent; color: var(--accent3); border: 1px solid var(--accent3); }
+  .btn-danger:hover { background: var(--accent3); color: white; }
+  .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
+
+  /* INPUT */
+  input, textarea, select {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 0.5rem 0.8rem;
+    font-size: 0.88rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 60px; }
+
+  label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+
+  /* ===================== HORARIO ===================== */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+  }
+
+  .day-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .day-header {
+    background: var(--surface2);
+    padding: 0.8rem 1rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-slots { padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .slot {
+    border-radius: 10px;
+    padding: 0.6rem 0.7rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .slot.empty {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .slot.empty:hover { border-color: var(--accent); color: var(--accent); }
+
+  .slot.filled {
+    background: linear-gradient(135deg, var(--accent2)22, var(--accent2)11);
+    border: 1px solid var(--accent2)66;
+    color: var(--text);
+  }
+
+  .slot.receso {
+    background: linear-gradient(135deg, var(--receso)22, var(--receso)11);
+    border: 1px solid var(--receso)66;
+    color: var(--receso);
+    font-weight: 600;
+    text-align: center;
+    cursor: default;
+    font-size: 0.75rem;
+  }
+
+  .slot-time { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.1rem; }
+  .slot-name { font-weight: 600; font-size: 0.82rem; }
+  .slot-delete {
+    position: absolute; top: 4px; right: 4px;
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 0.7rem; opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .slot.filled:hover .slot-delete { opacity: 1; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: #0008;
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.8rem;
+    width: min(420px, 90vw);
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .modal h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    font-size: 1.1rem;
+  }
+
+  .modal-row { margin-bottom: 0.9rem; }
+  .modal-row input, .modal-row select { width: 100%; }
+
+  .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.2rem; }
+
+  /* ===================== MATERIAS ===================== */
+  .materias-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+
+  .materia-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .materia-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 1.4rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .materia-top:hover { background: var(--surface2); }
+
+  .materia-name-wrap { display: flex; align-items: center; gap: 0.8rem; }
+  .materia-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .materia-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .materia-grade-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .materia-grade-badge input {
+    background: transparent;
+    border: none;
+    width: 50px;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 0;
+  }
+
+  .materia-body {
+    display: none;
+    padding: 0 1.4rem 1.4rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.2rem;
+  }
+
+  .materia-body.open { display: block; }
+
+  .materia-tabs {
+    display: flex;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+    background: var(--surface2);
+    padding: 0.3rem;
+    border-radius: 10px;
+    width: fit-content;
+  }
+
+  .materia-tab {
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .materia-tab.active { background: var(--accent2); color: white; }
+
+  .materia-panel { display: none; }
+  .materia-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+  /* Notas list */
+  .nota-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem;
+    background: var(--surface2);
+    border-radius: 10px;
+    margin-bottom: 0.4rem;
+    border: 1px solid var(--border);
+  }
+
+  .nota-item .nota-text { flex: 1; font-size: 0.85rem; }
+  .nota-item .nota-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .badge-tarea { background: var(--accent2)33; color: var(--accent2); }
+  .badge-proyecto { background: var(--accent3)33; color: var(--accent3); }
+  .badge-examen { background: var(--receso)33; color: var(--receso); }
+  .badge-otro { background: var(--muted)33; color: var(--muted); }
+
+  .add-nota-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .add-nota-form input { flex: 1; min-width: 140px; }
+  .add-nota-form select { width: auto; }
+
+  /* Estudio */
+  .estudio-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .estudio-item .estudio-info { flex: 1; }
+  .estudio-item .estudio-tema { font-size: 0.88rem; font-weight: 500; }
+  .estudio-item .estudio-fecha { font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+
+  .add-estudio-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .add-estudio-form input { flex: 1; min-width: 140px; }
+
+  .checkbox-done {
+    width: 18px; height: 18px; border-radius: 5px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .checkbox-done.checked { background: var(--accent); border-color: var(--accent); color: #0e0f14; }
+
+  /* ===================== DINERO ===================== */
+  .money-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .money-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.3rem 1.5rem;
+  }
+
+  .money-stat .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+  .money-stat .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .stat-value.positive { color: var(--accent); }
+  .stat-value.negative { color: var(--accent3); }
+
+  .progress-bar-wrap {
+    margin-top: 0.7rem;
+    background: var(--surface2);
+    border-radius: 999px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+  .gastos-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .gastos-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .gasto-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+  }
+
+  .gasto-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .gasto-info { flex: 1; }
+  .gasto-desc { font-size: 0.88rem; font-weight: 500; }
+  .gasto-day { font-size: 0.75rem; color: var(--muted); }
+  .gasto-amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent3);
+  }
+
+  .add-gasto-form {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 0.5rem;
+    align-items: end;
+    margin-top: 1rem;
+  }
+
+  .add-gasto-form input, .add-gasto-form select { width: 100%; }
+
+  .semana-selector {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .semana-selector label { color: var(--muted); font-size: 0.82rem; }
+
+  /* empty state */
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .empty-state .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  /* DELETE tiny btn */
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 0.2rem;
+    border-radius: 5px;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+  .del-btn:hover { color: var(--accent3); }
+
+  /* chevron */
+  .chevron {
+    transition: transform 0.25s;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* Colores materias */
+  .c0 { background: #6178f2; }
+  .c1 { background: #c8f261; }
+  .c2 { background: #f26178; }
+  .c3 { background: #f2a261; }
+  .c4 { background: #61d4f2; }
+  .c5 { background: #f261e0; }
+  .c6 { background: #61f2a2; }
+  .c7 { background: #f2e261; }
+
+  @media (max-width: 700px) {
+    header { flex-direction: column; gap: 0.8rem; }
+    .days-grid { grid-template-columns: 1fr; }
+    .money-top { grid-template-columns: 1fr; }
+    .add-gasto-form { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Mi <span>Organizador</span> Escolar</h1>
+  <nav>
+    <button class="active" onclick="showTab('horario', this)">Horario</button>
+    <button onclick="showTab('materias', this)">Materias</button>
+    <button onclick="showTab('dinero', this)">Dinero</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ==================== HORARIO ==================== -->
+  <section id="horario" class="active">
+    <div class="section-title"><span class="dot"></span> Horario Semanal</div>
+    <div class="days-grid" id="daysGrid"></div>
+  </section>
+
+  <!-- ==================== MATERIAS ==================== -->
+  <section id="materias">
+    <div class="materias-header">
+      <div class="section-title" style="margin:0"><span class="dot" style="background:var(--accent2)"></span> Mis Materias</div>
+      <button class="btn btn-accent" onclick="openAddMateria()">+ Nueva materia</button>
+    </div>
+    <div id="materiasContainer"></div>
+  </section>
+
+  <!-- ==================== DINERO ==================== -->
+  <section id="dinero">
+    <div class="section-title"><span class="dot" style="background:var(--accent3)"></span> Control de Dinero</div>
+
+    <div class="semana-selector">
+      <label>Semana del</label>
+      <input type="date" id="semanaInicio" style="width:auto">
+      <label>Presupuesto:</label>
+      <input type="number" id="presupuesto" value="15000" style="width:100px" oninput="renderDinero()">
+    </div>
+
+    <div class="money-top">
+      <div class="money-stat">
+        <div class="stat-label">Presupuesto semanal</div>
+        <div class="stat-value positive" id="totalPresupuesto">$15.000</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar" style="background:var(--accent); width:0%"></div>
+        </div>
+      </div>
+      <div class="money-stat">
+        <div class="stat-label">Disponible</div>
+        <div class="stat-value" id="disponible">$15.000</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem" id="gastadoLabel">Gastado: $0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="gastos-header">
+        <h3>Gastos planeados</h3>
+      </div>
+      <div id="gastosContainer"></div>
+      <div class="add-gasto-form">
+        <div>
+          <label>Descripción</label>
+          <input type="text" id="gastoDesc" placeholder="ej: Almuerzo lunes">
+        </div>
+        <div>
+          <label>Día</label>
+          <select id="gastoDia">
+            <option>Lunes</option><option>Martes</option><option>Miércoles</option>
+            <option>Jueves</option><option>Viernes</option><option>Fin de semana</option>
+          </select>
+        </div>
+        <div>
+          <label>Monto</label>
+          <input type="number" id="gastoMonto" placeholder="0" style="width:90px">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="btn btn-accent" onclick="addGasto()">Agregar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL HORARIO -->
+<div class="modal-overlay" id="slotModal">
+  <div class="modal">
+    <h3>✏️ Configurar clase</h3>
+    <div class="modal-row">
+      <label>Hora inicio</label>
+      <input type="time" id="modalStart" value="07:00">
+    </div>
+    <div class="modal-row">
+      <label>Hora fin</label>
+      <input type="time" id="modalEnd" value="08:30">
+    </div>
+    <div class="modal-row">
+      <label>Materia</label>
+      <input type="text" id="modalMateria" placeholder="Nombre de la clase...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('slotModal')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveSlot()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA MATERIA -->
+<div class="modal-overlay" id="materiaModal">
+  <div class="modal">
+    <h3>📖 Nueva Materia</h3>
+    <div class="modal-row">
+      <label>Nombre de la materia</label>
+      <input type="text" id="newMateriaName" placeholder="ej: Matemáticas">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('materiaModal')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveMateria()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const TIME_SLOTS = [
+  {start:'07:00', end:'07:50'},
+  {start:'07:50', end:'08:40'},
+  {start:'08:40', end:'09:30'},
+  {start:'09:30', end:'10:20'},
+  {start:'10:20', end:'10:40'}, // Pre-receso gap
+  // RECESO 10:40 - 11:10
+  {start:'11:10', end:'12:00'},
+  {start:'12:00', end:'12:50'},
+  {start:'12:50', end:'13:40'},
+  {start:'13:40', end:'14:20'},
+];
+
+const SLOT_LABELS = [
+  {start:'07:00', end:'07:50'},
+  {start:'07:50', end:'08:40'},
+  {start:'08:40', end:'09:30'},
+  {start:'09:30', end:'10:20'},
+  {start:'10:20', end:'10:40'},
+  null, // receso placeholder
+  {start:'11:10', end:'12:00'},
+  {start:'12:00', end:'12:50'},
+  {start:'12:50', end:'13:40'},
+  {start:'13:40', end:'14:20'},
+];
+
+let state = {
+  schedule: {}, // { 'Lunes': [{start, end, materia}, ...] }
+  materias: [],
+  gastos: [],
+  presupuesto: 15000
+};
+
+// Load from localStorage
+function loadState() {
+  try { const s = localStorage.getItem('escolar_app'); if (s) state = JSON.parse(s); } catch(e){}
+  if (!state.schedule) state.schedule = {};
+  if (!state.materias) state.materias = [];
+  if (!state.gastos) state.gastos = [];
+  if (!state.presupuesto) state.presupuesto = 15000;
+}
+
+function saveState() {
+  localStorage.setItem('escolar_app', JSON.stringify(state));
+}
+
+// ===================== TABS =====================
+function showTab(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===================== HORARIO =====================
+let pendingSlot = null; // {day, index}
+
+function buildSchedule() {
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML = '';
+  DAYS.forEach(day => {
+    const col = document.createElement('div');
+    col.className = 'day-col';
+    col.innerHTML = `<div class="day-header">${day}</div><div class="day-slots" id="slots-${day}"></div>`;
+    grid.appendChild(col);
+    renderDaySlots(day);
+  });
+}
+
+function renderDaySlots(day) {
+  const container = document.getElementById('slots-'+day);
+  container.innerHTML = '';
+  const daySlots = state.schedule[day] || [];
+
+  SLOT_LABELS.forEach((slot, i) => {
+    const el = document.createElement('div');
+
+    if (slot === null) {
+      // RECESO
+      el.className = 'slot receso';
+      el.innerHTML = `☕ Receso<br><span style="font-size:0.68rem;opacity:0.8">10:40 – 11:10</span>`;
+      container.appendChild(el);
+      return;
+    }
+
+    // Check if there's a class for this slot
+    const existing = daySlots.find(s => s.start === slot.start);
+
+    if (existing) {
+      el.className = 'slot filled';
+      el.innerHTML = `
+        <div class="slot-time">${existing.start} – ${existing.end}</div>
+        <div class="slot-name">${existing.materia}</div>
+        <button class="slot-delete" onclick="deleteSlot('${day}','${existing.start}',event)">✕</button>
+      `;
+    } else {
+      el.className = 'slot empty';
+      el.textContent = `+ ${slot.start}`;
+      el.onclick = () => openSlotModal(day, slot.start, slot.end);
+    }
+
+    container.appendChild(el);
+  });
+}
+
+function openSlotModal(day, defaultStart, defaultEnd) {
+  pendingSlot = {day, defaultStart};
+  document.getElementById('modalStart').value = defaultStart;
+  document.getElementById('modalEnd').value = defaultEnd;
+  document.getElementById('modalMateria').value = '';
+  document.getElementById('slotModal').classList.add('open');
+  setTimeout(() => document.getElementById('modalMateria').focus(), 100);
+}
+
+function saveSlot() {
+  const start = document.getElementById('modalStart').value;
+  const end = document.getElementById('modalEnd').value;
+  const materia = document.getElementById('modalMateria').value.trim();
+  if (!materia) { alert('Escribe el nombre de la materia'); return; }
+
+  const day = pendingSlot.day;
+  if (!state.schedule[day]) state.schedule[day] = [];
+
+  // Remove any existing slot with same start
+  state.schedule[day] = state.schedule[day].filter(s => s.start !== pendingSlot.defaultStart);
+  state.schedule[day].push({start, end, materia});
+  state.schedule[day].sort((a,b) => a.start.localeCompare(b.start));
+
+  saveState();
+  closeModal('slotModal');
+  renderDaySlots(day);
+}
+
+function deleteSlot(day, start, e) {
+  e.stopPropagation();
+  state.schedule[day] = (state.schedule[day]||[]).filter(s => s.start !== start);
+  saveState();
+  renderDaySlots(day);
+}
+
+// ===================== MATERIAS =====================
+const COLORS = ['c0','c1','c2','c3','c4','c5','c6','c7'];
+
+function openAddMateria() {
+  document.getElementById('newMateriaName').value = '';
+  document.getElementById('materiaModal').classList.add('open');
+  setTimeout(() => document.getElementById('newMateriaName').focus(), 100);
+}
+
+function saveMateria() {
+  const name = document.getElementById('newMateriaName').value.trim();
+  if (!name) return;
+  state.materias.push({
+    id: Date.now(),
+    name,
+    color: COLORS[state.materias.length % COLORS.length],
+    grade: '',
+    notas: [],
+    estudio: []
+  });
+  saveState();
+  closeModal('materiaModal');
+  renderMaterias();
+}
+
+function renderMaterias() {
+  const c = document.getElementById('materiasContainer');
+  if (!state.materias.length) {
+    c.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div>No tienes materias aún. ¡Agrega una!</div>`;
+    return;
+  }
+  c.innerHTML = '';
+  state.materias.forEach((m, mi) => {
+    const card = document.createElement('div');
+    card.className = 'materia-card';
+    card.innerHTML = `
+      <div class="materia-top" onclick="toggleMateria(${mi})">
+        <div class="materia-name-wrap">
+          <div class="materia-dot ${m.color}"></div>
+          <div class="materia-name">${m.name}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <div class="materia-grade-badge">
+            Nota: <input type="text" value="${m.grade}" placeholder="—" onclick="e=>e.stopPropagation()"
+              onchange="updateGrade(${mi},this.value)" style="width:45px">
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteMateria(${mi},event)">Eliminar</button>
+          <span class="chevron" id="chev-${mi}">▼</span>
+        </div>
+      </div>
+      <div class="materia-body" id="mbody-${mi}">
+        <div class="materia-tabs">
+          <button class="materia-tab active" onclick="switchMateriaTab(${mi},'notas',this)">📝 Notas</button>
+          <button class="materia-tab" onclick="switchMateriaTab(${mi},'estudio',this)">📅 Estudio</button>
+        </div>
+        <div class="materia-panel active" id="panel-notas-${mi}">
+          ${renderNotasHTML(m, mi)}
+        </div>
+        <div class="materia-panel" id="panel-estudio-${mi}">
+          ${renderEstudioHTML(m, mi)}
+        </div>
+      </div>
+    `;
+    c.appendChild(card);
+  });
+}
+
+function renderNotasHTML(m, mi) {
+  const list = m.notas.map((n, ni) => `
+    <div class="nota-item">
+      <span class="nota-badge badge-${n.tipo}">${n.tipo}</span>
+      <span class="nota-text">${n.texto}</span>
+      <button class="del-btn" onclick="deleteNota(${mi},${ni})">🗑</button>
+    </div>
+  `).join('') || `<div class="empty-state" style="padding:1rem"><div class="empty-icon">📝</div>Sin notas aún</div>`;
+
+  return `
+    ${list}
+    <div class="add-nota-form">
+      <input type="text" id="notaText-${mi}" placeholder="Tarea, proyecto...">
+      <select id="notaTipo-${mi}">
+        <option value="tarea">tarea</option>
+        <option value="proyecto">proyecto</option>
+        <option value="examen">examen</option>
+        <option value="otro">otro</option>
+      </select>
+      <button class="btn btn-accent btn-sm" onclick="addNota(${mi})">+ Agregar</button>
+    </div>
+  `;
+}
+
+function renderEstudioHTML(m, mi) {
+  const list = m.estudio.map((e, ei) => `
+    <div class="estudio-item">
+      <div class="checkbox-done ${e.done?'checked':''}" onclick="toggleEstudio(${mi},${ei})">${e.done?'✓':''}</div>
+      <div class="estudio-info">
+        <div class="estudio-tema" style="${e.done?'text-decoration:line-through;opacity:0.5':''}">${e.tema}</div>
+        <div class="estudio-fecha">📅 ${e.fecha || 'Sin fecha'}</div>
+      </div>
+      <button class="del-btn" onclick="deleteEstudio(${mi},${ei})">🗑</button>
+    </div>
+  `).join('') || `<div class="empty-state" style="padding:1rem"><div class="empty-icon">📅</div>Sin sesiones de estudio</div>`;
+
+  return `
+    ${list}
+    <div class="add-estudio-form">
+      <input type="text" id="estudioTema-${mi}" placeholder="¿Qué vas a estudiar?">
+      <input type="date" id="estudioFecha-${mi}">
+      <button class="btn btn-accent btn-sm" onclick="addEstudio(${mi})">+ Agregar</button>
+    </div>
+  `;
+}
+
+function toggleMateria(mi) {
+  const body = document.getElementById('mbody-'+mi);
+  const chev = document.getElementById('chev-'+mi);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function switchMateriaTab(mi, tab, btn) {
+  ['notas','estudio'].forEach(t => {
+    document.getElementById(`panel-${t}-${mi}`).classList.remove('active');
+  });
+  document.querySelectorAll(`#mbody-${mi} .materia-tab`).forEach(b => b.classList.remove('active'));
+  document.getElementById(`panel-${tab}-${mi}`).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateGrade(mi, val) {
+  state.materias[mi].grade = val;
+  saveState();
+}
+
+function deleteMateria(mi, e) {
+  e.stopPropagation();
+  if (!confirm(`¿Eliminar ${state.materias[mi].name}?`)) return;
+  state.materias.splice(mi, 1);
+  saveState();
+  renderMaterias();
+}
+
+function addNota(mi) {
+  const texto = document.getElementById(`notaText-${mi}`).value.trim();
+  const tipo = document.getElementById(`notaTipo-${mi}`).value;
+  if (!texto) return;
+  state.materias[mi].notas.push({texto, tipo});
+  saveState();
+  renderMaterias();
+  // Reopen and switch to notas
+  toggleMateria(mi);
+}
+
+function deleteNota(mi, ni) {
+  state.materias[mi].notas.splice(ni, 1);
+  saveState();
+  renderMaterias();
+  toggleMateria(mi);
+}
+
+function addEstudio(mi) {
+  const tema = document.getElementById(`estudioTema-${mi}`).value.trim();
+  const fecha = document.getElementById(`estudioFecha-${mi}`).value;
+  if (!tema) return;
+  state.materias[mi].estudio.push({tema, fecha: fecha ? formatDate(fecha) : '', done: false});
+  saveState();
+  renderMaterias();
+  toggleMateria(mi);
+  // switch to estudio panel
+  const body = document.getElementById('mbody-'+mi);
+  body.classList.add('open');
+  document.getElementById('chev-'+mi).classList.add('open');
+}
+
+function toggleEstudio(mi, ei) {
+  state.materias[mi].estudio[ei].done = !state.materias[mi].estudio[ei].done;
+  saveState();
+  renderMaterias();
+  toggleMateria(mi);
+}
+
+function deleteEstudio(mi, ei) {
+  state.materias[mi].estudio.splice(ei, 1);
+  saveState();
+  renderMaterias();
+  toggleMateria(mi);
+}
+
+function formatDate(d) {
+  const [y,m,day] = d.split('-');
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${day} ${months[parseInt(m)-1]} ${y}`;
+}
+
+// ===================== DINERO =====================
+const EMOJIS = { Lunes:'🌅', Martes:'🌤', Miércoles:'☀️', Jueves:'🌥', Viernes:'🎉', 'Fin de semana':'🏖' };
+const EMOJI_COLORS = { Lunes:'#6178f2', Martes:'#61d4f2', Miércoles:'#c8f261', Jueves:'#f2a261', Viernes:'#f261e0', 'Fin de semana':'#f26178' };
+
+function renderDinero() {
+  const presupuesto = parseInt(document.getElementById('presupuesto').value) || 15000;
+  state.presupuesto = presupuesto;
+  saveState();
+
+  const total = state.gastos.reduce((s, g) => s + g.monto, 0);
+  const disponible = presupuesto - total;
+  const pct = Math.min(100, (total/presupuesto)*100);
+
+  document.getElementById('totalPresupuesto').textContent = '$'+presupuesto.toLocaleString('es-CO');
+  document.getElementById('disponible').textContent = '$'+Math.max(0,disponible).toLocaleString('es-CO');
+  document.getElementById('disponible').className = 'stat-value '+(disponible >= 0 ? 'positive' : 'negative');
+  document.getElementById('gastadoLabel').textContent = 'Gastado: $'+total.toLocaleString('es-CO');
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressBar').style.background = pct > 90 ? 'var(--accent3)' : pct > 60 ? 'var(--receso)' : 'var(--accent)';
+
+  const container = document.getElementById('gastosContainer');
+  if (!state.gastos.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💸</div>Aún no has planeado gastos</div>`;
+    return;
+  }
+
+  // Group by day
+  const byDay = {};
+  state.gastos.forEach((g, gi) => {
+    if (!byDay[g.dia]) byDay[g.dia] = [];
+    byDay[g.dia].push({...g, gi});
+  });
+
+  container.innerHTML = ['Lunes','Martes','Miércoles','Jueves','Viernes','Fin de semana'].map(day => {
+    if (!byDay[day]) return '';
+    return `
+      <div style="margin-bottom:0.8rem">
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;font-weight:600">${day.toUpperCase()}</div>
+        ${byDay[day].map(g => `
+          <div class="gasto-item">
+            <div class="gasto-icon" style="background:${EMOJI_COLORS[day]}22">${EMOJIS[day]||'💰'}</div>
+            <div class="gasto-info">
+              <div class="gasto-desc">${g.desc}</div>
+              <div class="gasto-day">${day}</div>
+            </div>
+            <div class="gasto-amount">-$${g.monto.toLocaleString('es-CO')}</div>
+            <button class="del-btn" onclick="deleteGasto(${g.gi})">🗑</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function addGasto() {
+  const desc = document.getElementById('gastoDesc').value.trim();
+  const dia = document.getElementById('gastoDia').value;
+  const monto = parseInt(document.getElementById('gastoMonto').value) || 0;
+  if (!desc || !monto) return;
+  state.gastos.push({desc, dia, monto});
+  saveState();
+  document.getElementById('gastoDesc').value = '';
+  document.getElementById('gastoMonto').value = '';
+  renderDinero();
+}
+
+function deleteGasto(gi) {
+  state.gastos.splice(gi, 1);
+  saveState();
+  renderDinero();
+}
+
+// ===================== UTILS =====================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+
+// ===================== INIT =====================
+loadState();
+buildSchedule();
+renderMaterias();
+
+// Set semana actual
+const today = new Date();
+const day = today.getDay();
+const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+const monday = new Date(today.setDate(diff));
+document.getElementById('semanaInicio').value = monday.toISOString().split('T')[0];
+
+if (state.presupuesto) document.getElementById('presupuesto').value = state.presupuesto;
+renderDinero();
+</script>
+</body>
+</html>
